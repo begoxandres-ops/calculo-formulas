@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convertidor de Pesaje de Pintura</title>
+    <!-- Estilos integrados sin dependencias externas para funcionar incluso sin conexión -->
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --border: #cbd5e1;
+            --border-light: #e2e8f0;
+            --text: #0f172a;
+            --text-muted: #475569;
+            --text-light: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-soft: #eff6ff;
+            --primary-border: #bfdbfe;
+            --accent: #047857;
+            --accent-soft: #ecfdf5;
+            --accent-border: #a7f3d0;
+            --danger: #dc2626;
+            --danger-soft: #fef2f2;
+            --danger-border: #fecaca;
+            --warning-bg: #fffbeb;
+            --warning-text: #92400e;
+            --warning-border: #fde68a;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 10px;
+            --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 20px 14px 40px;
+        }
+
+        @media (min-width: 640px) {
+            .container {
+                padding: 28px 24px 48px;
+            }
+        }
+
+        /* Cabecera */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            margin: 2px 0 0;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        @media (min-width: 640px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* Botones */
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.08s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 18px;
+            min-height: 46px;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-accent:hover:not(:disabled) {
+            background: #065f46;
+        }
+
+        .btn-outline {
+            background: var(--surface);
+            color: var(--text-muted);
+            border: 1.5px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-outline:hover:not(:disabled) {
+            background: var(--surface-soft);
+            color: var(--text);
+            border-color: #94a3b8;
+        }
+
+        .btn-danger-outline {
+            background: var(--surface);
+            color: var(--danger);
+            border: 1.5px solid var(--danger-border);
+        }
+
+        .btn-danger-outline:hover:not(:disabled) {
+            background: var(--danger-soft);
+        }
+
+        .btn-sm {
+            padding: 9px 14px;
+            min-height: 40px;
+            font-size: 0.875rem;
+            border-radius: var(--radius-sm);
+        }
+
+        /* Tarjetas */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            margin-bottom: 18px;
+        }
+
+        .card-pad {
+            padding: 18px;
+        }
+
+        @media (min-width: 640px) {
+            .card-pad {
+                padding: 22px;
+            }
+        }
+
+        /* Sección superior: I5 y redondeo */
+        .top-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+            align-items: end;
+        }
+
+        @media (min-width: 700px) {
+            .top-grid {
+                grid-template-columns: 1.4fr 1fr;
+            }
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-unit {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: 700;
+            color: var(--text-light);
+            pointer-events: none;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            font-family: inherit;
+            color: var(--text);
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            min-height: 48px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+        }
+
+        .target-input {
+            font-size: 1.65rem !important;
+            font-weight: 800;
+            color: var(--primary) !important;
+            background: var(--primary-soft) !important;
+            border: 2px solid var(--primary-border) !important;
+            padding: 14px 42px 14px 16px !important;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .target-input:focus {
+            background: #fff !important;
+            border-color: var(--primary) !important;
+        }
+
+        .target-unit {
+            font-size: 1.15rem;
+            color: #60a5fa;
+        }
+
+        /* Selector de decimales */
+        .segmented {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background: #e2e8f0;
+            padding: 5px;
+            border-radius: var(--radius-md);
+        }
+
+        .round-btn {
+            min-height: 44px;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        .round-btn.active {
+            background: var(--surface);
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Mensajes inline (toast) */
+        .toast {
+            display: none;
+            margin-bottom: 16px;
+            padding: 13px 16px;
+            border-radius: var(--radius-md);
+            font-size: 0.92rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        .toast-info {
+            background: var(--primary-soft);
+            color: #1e40af;
+            border-color: var(--primary-border);
+        }
+
+        .toast-success {
+            background: var(--accent-soft);
+            color: #065f46;
+            border-color: var(--accent-border);
+        }
+
+        .toast-warning {
+            background: var(--warning-bg);
+            color: var(--warning-text);
+            border-color: var(--warning-border);
+        }
+
+        .toast-error {
+            background: var(--danger-soft);
+            color: #991b1b;
+            border-color: var(--danger-border);
+        }
+
+        /* Tabla de colores */
+        .table-card {
+            overflow: hidden;
+        }
+
+        .table-head {
+            display: none;
+            grid-template-columns: 1.8fr 1fr 1fr 48px;
+            gap: 12px;
+            background: #1e293b;
+            color: #fff;
+            padding: 13px 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .table-head .right {
+            text-align: right;
+        }
+
+        .table-head .result-col {
+            color: #6ee7b7;
+        }
+
+        @media (min-width: 640px) {
+            .table-head {
+                display: grid;
+            }
+        }
+
+        .rows-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .row-item {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-light);
+            display: grid;
+            grid-template-columns: 1fr 46px;
+            gap: 10px 12px;
+            align-items: end;
+        }
+
+        .row-item:last-child {
+            border-bottom: none;
+        }
+
+        .row-item:hover {
+            background: var(--surface-soft);
+        }
+
+        .row-color {
+            grid-column: 1 / 2;
+        }
+
+        .row-del-mobile {
+            grid-column: 2 / 3;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .row-nums {
+            grid-column: 1 / 3;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .row-del-desktop {
+            display: none;
+        }
+
+        .mobile-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .mobile-label.result-lbl {
+            color: var(--accent);
+        }
+
+        @media (min-width: 640px) {
+            .row-item {
+                padding: 12px 20px;
+                grid-template-columns: 1.8fr 2fr 48px;
+                align-items: center;
+            }
+            .row-color {
+                grid-column: 1 / 2;
+            }
+            .row-nums {
+                grid-column: 2 / 3;
+            }
+            .row-del-mobile {
+                display: none;
+            }
+            .row-del-desktop {
+                display: flex;
+                justify-content: center;
+            }
+            .mobile-label {
+                display: none;
+            }
+        }
+
+        .num-input {
+            text-align: right;
+            font-weight: 700 !important;
+            padding-right: 30px !important;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .result-box {
+            min-height: 48px;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            background: var(--accent-soft);
+            border: 1.5px solid var(--accent-border);
+            color: var(--accent);
+            font-size: 1.2rem;
+            font-weight: 800;
+            text-align: right;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 4px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .result-box .unit {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #10b981;
+        }
+
+        .btn-icon-del {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-icon-del:hover:not(:disabled) {
+            background: var(--danger-soft);
+            color: var(--danger);
+        }
+
+        .table-footer {
+            background: var(--surface-soft);
+            border-top: 1px solid var(--border-light);
+            padding: 14px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .row-counter {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        /* Resumen de comprobación */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        @media (min-width: 640px) {
+            .summary-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .summary-card {
+            background: var(--surface);
+            border: 1.5px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .summary-card.ok {
+            background: var(--accent-soft);
+            border-color: var(--accent-border);
+        }
+
+        .summary-card.warn {
+            background: var(--warning-bg);
+            border-color: var(--warning-border);
+        }
+
+        .summary-title {
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        .summary-card.ok .summary-title {
+            color: #065f46;
+        }
+
+        .summary-card.warn .summary-title {
+            color: var(--warning-text);
+        }
+
+        .summary-sub {
+            font-size: 0.82rem;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        .summary-card.ok .summary-sub {
+            color: #047857;
+        }
+
+        .summary-card.warn .summary-sub {
+            color: #b45309;
+        }
+
+        .summary-value {
+            font-size: 1.7rem;
+            font-weight: 800;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .summary-card.ok .summary-value {
+            color: var(--accent);
+        }
+
+        .summary-value .unit {
+            font-size: 0.95rem;
+            font-weight: 700;
+            opacity: 0.75;
+            margin-left: 3px;
+        }
+
+        /* Sección Mis fórmulas guardadas */
+        .section-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .section-header h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            font-weight: 800;
+        }
+
+        .section-header p {
+            margin: 2px 0 0;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .save-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        @media (min-width: 600px) {
+            .save-bar {
+                flex-direction: row;
+            }
+        }
+
+        .saved-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .saved-empty {
+            text-align: center;
+            padding: 20px 14px;
+            background: var(--surface-soft);
+            border: 1.5px dashed var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .saved-item {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 16px;
+            background: var(--surface-soft);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+        }
+
+        .saved-info h3 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .saved-meta {
+            margin-top: 2px;
+            font-size: 0.82rem;
+            color: var(--text-light);
+        }
+
+        .saved-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .backup-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .file-input-hidden {
+            display: none;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-top: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Cabecera -->
+        <header class="header">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3v18"></path>
+                        <path d="M3 7h18"></path>
+                        <path d="M5 7l-2 7a4 4 0 0 0 8 0l-2-7"></path>
+                        <path d="M15 7l-2 7a4 4 0 0 0 8 0l-2-7"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Convertidor de Pesaje</h1>
+                    <p>Escalado de fórmulas de pintura · =(I5/E22)*E6</p>
+                </div>
+            </div>
+
+            <button id="clearBtn" type="button" class="btn btn-outline">
+                Limpiar tabla
+            </button>
+        </header>
+
+        <!-- Panel superior: Cantidad total deseada (I5) y redondeo -->
+        <section class="card card-pad">
+            <div class="top-grid">
+                <div>
+                    <label for="targetTotal" class="field-label">
+                        Cantidad total deseada (g) — Celda I5
+                    </label>
+                    <div class="input-wrap">
+                        <input id="targetTotal" class="target-input" type="text" inputmode="decimal" placeholder="Ej. 1000" autocomplete="off">
+                        <span class="input-unit target-unit">g</span>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="field-label">Redondeo de decimales</span>
+                    <div class="segmented" role="group" aria-label="Selector de decimales">
+                        <button type="button" data-decimals="0" class="round-btn">0 dec.</button>
+                        <button type="button" data-decimals="1" class="round-btn">1 dec.</button>
+                        <button type="button" data-decimals="2" class="round-btn">2 dec.</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Avisos inline (sin alert) -->
+        <div id="statusToast" class="toast" role="status" aria-live="polite"></div>
+
+        <!-- Tabla de colores -->
+        <section class="card table-card">
+            <div class="table-head">
+                <div>Color / Referencia</div>
+                <div class="right">Gramos originales (E6)</div>
+                <div class="right result-col">Gramos convertidos</div>
+                <div></div>
+            </div>
+
+            <div id="rowsContainer" class="rows-list"></div>
+
+            <div class="table-footer">
+                <button id="addRowBtn" type="button" class="btn btn-primary">
+                    + Añadir fila
+                </button>
+                <span id="rowCounter" class="row-counter">3 de 10 filas</span>
+            </div>
+        </section>
+
+        <!-- Resumen de comprobación -->
+        <section class="summary-grid">
+            <div class="summary-card">
+                <div>
+                    <div class="summary-title">Total original (E22)</div>
+                    <div class="summary-sub">Suma de la fórmula base</div>
+                </div>
+                <div class="summary-value">
+                    <span id="originalTotalDisplay">0</span><span class="unit">g</span>
+                </div>
+            </div>
+
+            <div id="calculatedCard" class="summary-card">
+                <div>
+                    <div class="summary-title">Total calculado</div>
+                    <div id="checkHint" class="summary-sub">Introduce la cantidad deseada</div>
+                </div>
+                <div class="summary-value">
+                    <span id="calculatedTotalDisplay">0</span><span class="unit">g</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- NUEVA SECCIÓN: Mis fórmulas guardadas -->
+        <section class="card card-pad">
+            <div class="section-header">
+                <div>
+                    <h2>Mis fórmulas guardadas</h2>
+                    <p>Guarda tus fórmulas originales en este dispositivo o haz copia de seguridad en archivo.</p>
+                </div>
+            </div>
+
+            <!-- Guardar fórmula actual -->
+            <div class="save-bar">
+                <input id="formulaNameInput" type="text" placeholder="Nombre de la fórmula (ej. Blanco Seda Salón)" autocomplete="off">
+                <button id="saveFormulaBtn" type="button" class="btn btn-accent">
+                    Guardar fórmula
+                </button>
+            </div>
+
+            <!-- Lista de fórmulas -->
+            <div id="savedList" class="saved-list"></div>
+
+            <!-- Copia de seguridad JSON -->
+            <div class="backup-bar">
+                <button id="exportJsonBtn" type="button" class="btn btn-outline btn-sm">
+                    Exportar archivo (.json)
+                </button>
+                <button id="importJsonBtn" type="button" class="btn btn-outline btn-sm">
+                    Importar archivo (.json)
+                </button>
+                <input id="importFileInput" class="file-input-hidden" type="file" accept=".json,application/json">
+            </div>
+        </section>
+
+        <p class="footer-note">
+            Puedes escribir los números con coma (,) o punto (.) · Los resultados se muestran siempre con coma decimal.
+        </p>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'convertidor_pesaje_formulas_v1';
+            const MIN_ROWS = 3;
+            const MAX_ROWS = 10;
+
+            const PLACEHOLDERS = [
+                'Ej. Blanco Titanio',
+                'Ej. Ocre Amarillo',
+                'Ej. Óxido Rojo'
+            ];
+
+            let state = {
+                decimals: 1,
+                rows: [],
+                savedFormulas: []
+            };
+
+            // Referencias DOM
+            const targetTotalInput = document.getElementById('targetTotal');
+            const rowsContainer = document.getElementById('rowsContainer');
+            const addRowBtn = document.getElementById('addRowBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const rowCounter = document.getElementById('rowCounter');
+            const originalTotalDisplay = document.getElementById('originalTotalDisplay');
+            const calculatedTotalDisplay = document.getElementById('calculatedTotalDisplay');
+            const calculatedCard = document.getElementById('calculatedCard');
+            const checkHint = document.getElementById('checkHint');
+            const statusToast = document.getElementById('statusToast');
+            const roundButtons = document.querySelectorAll('.round-btn');
+
+            // Referencias sección guardadas
+            const formulaNameInput = document.getElementById('formulaNameInput');
+            const saveFormulaBtn = document.getElementById('saveFormulaBtn');
+            const savedList = document.getElementById('savedList');
+            const exportJsonBtn = document.getElementById('exportJsonBtn');
+            const importJsonBtn = document.getElementById('importJsonBtn');
+            const importFileInput = document.getElementById('importFileInput');
+
+            let toastTimer = null;
+
+            /**
+             * Acepta coma o punto decimal y devuelve número >= 0 o NaN.
+             */
+            function parseSpanishNumber(raw) {
+                if (typeof raw !== 'string') return NaN;
+                const cleaned = raw.trim().replace(/\s+/g, '').replace(',', '.');
+                if (cleaned === '' || cleaned === '.') return NaN;
+                const num = Number(cleaned);
+                return Number.isFinite(num) && num >= 0 ? num : NaN;
+            }
+
+            /**
+             * Formatea un número con coma decimal española.
+             */
+            function formatES(value, decimals) {
+                if (!Number.isFinite(value)) return '0';
+                return value.toLocaleString('es-ES', {
+                    minimumFractionDigits: decimals,
+                    maximumFractionDigits: decimals,
+                    useGrouping: true
+                });
+            }
+
+            function formatOriginalES(value) {
+                if (!Number.isFinite(value) || value === 0) return '0';
+                return value.toLocaleString('es-ES', {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 3,
+                    useGrouping: true
+                });
+            }
+
+            /**
+             * Muestra un aviso inline en la parte superior.
+             */
+            function showToast(message, type = 'info') {
+                clearTimeout(toastTimer);
+                statusToast.textContent = message;
+                statusToast.className = `toast show toast-${type}`;
+                toastTimer = setTimeout(() => {
+                    statusToast.classList.remove('show');
+                }, 3500);
+            }
+
+            function createRow(color = '', grams = '') {
+                return {
+                    id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                    color: String(color || ''),
+                    grams: String(grams || '')
+                };
+            }
+
+            function escapeAttr(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;');
+            }
+
+            function updateRoundUI() {
+                roundButtons.forEach((btn) => {
+                    const dec = Number(btn.dataset.decimals);
+                    btn.classList.toggle('active', dec === state.decimals);
+                });
+            }
+
+            /**
+             * Calcula =(I5/E22)*E6 para cada fila y actualiza los totales.
+             */
+            function recalculate() {
+                const targetTotal = parseSpanishNumber(targetTotalInput.value);
+
+                let originalTotal = 0;
+                const parsedGrams = state.rows.map((row) => {
+                    const val = parseSpanishNumber(row.grams);
+                    if (!Number.isNaN(val)) {
+                        originalTotal += val;
+                        return val;
+                    }
+                    return NaN;
+                });
+
+                originalTotalDisplay.textContent = formatOriginalES(originalTotal);
+
+                const factor = Math.pow(10, state.decimals);
+                let calculatedSum = 0;
+
+                state.rows.forEach((row, index) => {
+                    const outEl = rowsContainer.querySelector(`[data-result-id="${row.id}"]`);
+                    if (!outEl) return;
+
+                    const orig = parsedGrams[index];
+                    if (Number.isNaN(targetTotal) || targetTotal <= 0 || originalTotal <= 0 || Number.isNaN(orig)) {
+                        outEl.textContent = formatES(0, state.decimals);
+                        return;
+                    }
+
+                    const raw = (targetTotal / originalTotal) * orig;
+                    const rounded = Math.round(raw * factor) / factor;
+                    calculatedSum += rounded;
+                    outEl.textContent = formatES(rounded, state.decimals);
+                });
+
+                calculatedTotalDisplay.textContent = formatES(calculatedSum, state.decimals);
+
+                calculatedCard.classList.remove('ok', 'warn');
+                if (Number.isNaN(targetTotal) || targetTotal <= 0) {
+                    checkHint.textContent = 'Introduce la cantidad deseada';
+                } else if (originalTotal <= 0) {
+                    calculatedCard.classList.add('warn');
+                    checkHint.textContent = 'Introduce los gramos originales';
+                } else {
+                    const diff = calculatedSum - targetTotal;
+                    if (Math.abs(diff) < 0.0001) {
+                        calculatedCard.classList.add('ok');
+                        checkHint.textContent = 'Cuadra exacto con el objetivo';
+                    } else {
+                        calculatedCard.classList.add('warn');
+                        const sign = diff > 0 ? '+' : '';
+                        checkHint.textContent = `Diferencia por redondeo: ${sign}${formatES(diff, state.decimals)} g`;
+                    }
+                }
+            }
+
+            /**
+             * Renderiza las filas de la tabla principal.
+             */
+            function renderRows() {
+                rowsContainer.innerHTML = '';
+                const disableDelete = state.rows.length <= MIN_ROWS;
+
+                state.rows.forEach((row, idx) => {
+                    const ph = PLACEHOLDERS[idx] || `Ej. Color ${idx + 1}`;
+                    const item = document.createElement('div');
+                    item.className = 'row-item';
+                    item.dataset.rowId = row.id;
+
+                    item.innerHTML = `
+                        <div class="row-color">
+                            <label class="mobile-label">Color / Referencia #${idx + 1}</label>
+                            <input type="text" data-field="color" value="${escapeAttr(row.color)}" placeholder="${ph}">
+                        </div>
+
+                        <div class="row-del-mobile">
+                            <button type="button" class="btn-icon-del" data-action="delete" aria-label="Eliminar fila" ${disableDelete ? 'disabled' : ''}>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                                    <path d="M18 6L6 18M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="row-nums">
+                            <div>
+                                <label class="mobile-label">Gramos originales (g)</label>
+                                <div class="input-wrap">
+                                    <input type="text" class="num-input" inputmode="decimal" data-field="grams" value="${escapeAttr(row.grams)}" placeholder="0" autocomplete="off">
+                                    <span class="input-unit">g</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="mobile-label result-lbl">Gramos convertidos</label>
+                                <div class="result-box">
+                                    <span data-result-id="${row.id}">0</span><span class="unit">g</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row-del-desktop">
+                            <button type="button" class="btn-icon-del" data-action="delete" aria-label="Eliminar fila" ${disableDelete ? 'disabled' : ''}>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                                    <path d="M18 6L6 18M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    `;
+
+                    rowsContainer.appendChild(item);
+                });
+
+                rowCounter.textContent = `${state.rows.length} de ${MAX_ROWS} filas`;
+                addRowBtn.disabled = state.rows.length >= MAX_ROWS;
+                recalculate();
+            }
+
+            /* --- GESTIÓN DE FÓRMULAS GUARDADAS (localStorage + JSON) --- */
+
+            function loadSavedFromStorage() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return [];
+                    const parsed = JSON.parse(raw);
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch (err) {
+                    return [];
+                }
+            }
+
+            function persistSavedToStorage() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedFormulas));
+                } catch (err) {
+                    showToast('No se pudo guardar en la memoria del navegador.', 'error');
+                }
+            }
+
+            function getFormulaOriginalTotal(rows) {
+                return rows.reduce((acc, r) => {
+                    const val = parseSpanishNumber(String(r.grams || ''));
+                    return Number.isNaN(val) ? acc : acc + val;
+                }, 0);
+            }
+
+            function renderSavedFormulas() {
+                savedList.innerHTML = '';
+
+                if (state.savedFormulas.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'saved-empty';
+                    empty.textContent = 'Aún no hay fórmulas guardadas. Escribe un nombre arriba y pulsa "Guardar fórmula".';
+                    savedList.appendChild(empty);
+                    return;
+                }
+
+                state.savedFormulas.forEach((f) => {
+                    const count = Array.isArray(f.rows) ? f.rows.length : 0;
+                    const origTotal = getFormulaOriginalTotal(f.rows || []);
+                    const card = document.createElement('div');
+                    card.className = 'saved-item';
+                    card.dataset.formulaId = f.id;
+
+                    const info = document.createElement('div');
+                    info.className = 'saved-info';
+                    const title = document.createElement('h3');
+                    title.textContent = f.name || 'Sin nombre';
+                    const meta = document.createElement('div');
+                    meta.className = 'saved-meta';
+                    const dateTxt = f.date ? ` · ${f.date}` : '';
+                    meta.textContent = `${count} ${count === 1 ? 'color' : 'colores'} · Total original: ${formatOriginalES(origTotal)} g${dateTxt}`;
+                    info.appendChild(title);
+                    info.appendChild(meta);
+
+                    const actions = document.createElement('div');
+                    actions.className = 'saved-actions';
+
+                    const loadBtn = document.createElement('button');
+                    loadBtn.type = 'button';
+                    loadBtn.className = 'btn btn-primary btn-sm';
+                    loadBtn.dataset.action = 'load-formula';
+                    loadBtn.textContent = 'Cargar';
+
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'btn btn-danger-outline btn-sm';
+                    delBtn.dataset.action = 'delete-formula';
+                    delBtn.textContent = 'Eliminar';
+
+                    actions.appendChild(loadBtn);
+                    actions.appendChild(delBtn);
+
+                    card.appendChild(info);
+                    card.appendChild(actions);
+                    savedList.appendChild(card);
+                });
+            }
+
+            function handleSaveFormula() {
+                const name = formulaNameInput.value.trim();
+                if (!name) {
+                    showToast('Escribe un nombre para guardar la fórmula.', 'warning');
+                    formulaNameInput.focus();
+                    return;
+                }
+
+                // Guardar filas con contenido (color o gramos)
+                const activeRows = state.rows
+                    .filter((r) => r.color.trim() !== '' || r.grams.trim() !== '')
+                    .map((r) => ({ color: r.color.trim(), grams: r.grams.trim() }));
+
+                if (activeRows.length === 0) {
+                    showToast('La tabla está vacía. Añade al menos un color o gramo antes de guardar.', 'warning');
+                    return;
+                }
+
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('es-ES');
+
+                // Si ya existe una fórmula con el mismo nombre, la actualiza
+                const existingIndex = state.savedFormulas.findIndex(
+                    (f) => f.name.toLowerCase() === name.toLowerCase()
+                );
+
+                const record = {
+                    id: existingIndex >= 0
+                        ? state.savedFormulas[existingIndex].id
+                        : 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    name,
+                    date: dateStr,
+                    targetTotal: targetTotalInput.value.trim(),
+                    rows: activeRows
+                };
+
+                if (existingIndex >= 0) {
+                    state.savedFormulas[existingIndex] = record;
+                    showToast(`Fórmula "${name}" actualizada.`, 'success');
+                } else {
+                    state.savedFormulas.unshift(record);
+                    showToast(`Fórmula "${name}" guardada correctamente.`, 'success');
+                }
+
+                persistSavedToStorage();
+                renderSavedFormulas();
+                formulaNameInput.value = '';
+            }
+
+            function handleLoadFormula(formulaId) {
+                const found = state.savedFormulas.find((f) => f.id === formulaId);
+                if (!found) return;
+
+                const loadedRows = (Array.isArray(found.rows) ? found.rows : [])
+                    .slice(0, MAX_ROWS)
+                    .map((r) => createRow(r.color, r.grams));
+
+                // Garantizar mínimo de 3 filas
+                while (loadedRows.length < MIN_ROWS) {
+                    loadedRows.push(createRow('', ''));
+                }
+
+                state.rows = loadedRows;
+                targetTotalInput.value = found.targetTotal || '';
+                formulaNameInput.value = found.name || '';
+                renderRows();
+                showToast(`Fórmula "${found.name}" cargada en la tabla.`, 'info');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function handleDeleteFormula(formulaId) {
+                const found = state.savedFormulas.find((f) => f.id === formulaId);
+                if (!found) return;
+                state.savedFormulas = state.savedFormulas.filter((f) => f.id !== formulaId);
+                persistSavedToStorage();
+                renderSavedFormulas();
+                showToast(`Fórmula "${found.name}" eliminada.`, 'info');
+            }
+
+            function handleExportJson() {
+                if (state.savedFormulas.length === 0) {
+                    showToast('No hay fórmulas guardadas para exportar.', 'warning');
+                    return;
+                }
+
+                try {
+                    const payload = {
+                        app: 'Convertidor de Pesaje de Pintura',
+                        version: 1,
+                        exportedAt: new Date().toISOString(),
+                        formulas: state.savedFormulas
+                    };
+                    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    const today = new Date().toISOString().slice(0, 10);
+                    a.href = url;
+                    a.download = `formulas-pintura-${today}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(url);
+                    showToast('Archivo .json exportado correctamente.', 'success');
+                } catch (err) {
+                    showToast('No se pudo exportar el archivo.', 'error');
+                }
+            }
+
+            function handleImportJson(file) {
+                if (!file) return;
+                const reader = new FileReader();
+
+                reader.onload = function (e) {
+                    try {
+                        const parsed = JSON.parse(String(e.target.result || ''));
+                        const list = Array.isArray(parsed)
+                            ? parsed
+                            : (parsed && Array.isArray(parsed.formulas) ? parsed.formulas : null);
+
+                        if (!list) {
+                            showToast('El archivo no tiene un formato válido de fórmulas.', 'error');
+                            return;
+                        }
+
+                        let added = 0;
+                        let updated = 0;
+
+                        list.forEach((item) => {
+                            if (!item || typeof item !== 'object' || !item.name || !Array.isArray(item.rows)) {
+                                return;
+                            }
+                            const cleanName = String(item.name).trim();
+                            if (!cleanName) return;
+
+                            const cleanRows = item.rows
+                                .slice(0, MAX_ROWS)
+                                .map((r) => ({
+                                    color: String((r && r.color) || ''),
+                                    grams: String((r && r.grams) || '')
+                                }));
+
+                            const idx = state.savedFormulas.findIndex(
+                                (f) => f.name.toLowerCase() === cleanName.toLowerCase()
+                            );
+
+                            const record = {
+                                id: idx >= 0
+                                    ? state.savedFormulas[idx].id
+                                    : 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                                name: cleanName,
+                                date: item.date ? String(item.date) : new Date().toLocaleDateString('es-ES'),
+                                targetTotal: item.targetTotal ? String(item.targetTotal) : '',
+                                rows: cleanRows
+                            };
+
+                            if (idx >= 0) {
+                                state.savedFormulas[idx] = record;
+                                updated++;
+                            } else {
+                                state.savedFormulas.push(record);
+                                added++;
+                            }
+                        });
+
+                        if (added === 0 && updated === 0) {
+                            showToast('No se encontraron fórmulas válidas en el archivo.', 'warning');
+                            return;
+                        }
+
+                        persistSavedToStorage();
+                        renderSavedFormulas();
+                        showToast(`Importación completada: ${added} nuevas y ${updated} actualizadas.`, 'success');
+                    } catch (err) {
+                        showToast('El archivo seleccionado no es un JSON válido.', 'error');
+                    } finally {
+                        importFileInput.value = '';
+                    }
+                };
+
+                reader.onerror = function () {
+                    showToast('Error al leer el archivo.', 'error');
+                    importFileInput.value = '';
+                };
+
+                reader.readAsText(file);
+            }
+
+            /* --- EVENTOS --- */
+
+            targetTotalInput.addEventListener('input', recalculate);
+
+            rowsContainer.addEventListener('input', (e) => {
+                const input = e.target;
+                const rowEl = input.closest('[data-row-id]');
+                if (!rowEl) return;
+                const rowObj = state.rows.find((r) => r.id === rowEl.dataset.rowId);
+                if (!rowObj) return;
+
+                if (input.dataset.field === 'color') {
+                    rowObj.color = input.value;
+                } else if (input.dataset.field === 'grams') {
+                    rowObj.grams = input.value;
+                    recalculate();
+                }
+            });
+
+            rowsContainer.addEventListener('click', (e) => {
+                const delBtn = e.target.closest('[data-action="delete"]');
+                if (!delBtn) return;
+                if (state.rows.length <= MIN_ROWS) {
+                    showToast(`Debe haber un mínimo de ${MIN_ROWS} filas.`, 'warning');
+                    return;
+                }
+                const rowEl = delBtn.closest('[data-row-id]');
+                if (!rowEl) return;
+                state.rows = state.rows.filter((r) => r.id !== rowEl.dataset.rowId);
+                renderRows();
+            });
+
+            addRowBtn.addEventListener('click', () => {
+                if (state.rows.length >= MAX_ROWS) {
+                    showToast(`Máximo de ${MAX_ROWS} filas alcanzado.`, 'warning');
+                    return;
+                }
+                state.rows.push(createRow('', ''));
+                renderRows();
+            });
+
+            roundButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    state.decimals = Number(btn.dataset.decimals);
+                    updateRoundUI();
+                    recalculate();
+                });
+            });
+
+            clearBtn.addEventListener('click', () => {
+                targetTotalInput.value = '';
+                state.rows = Array.from({ length: MIN_ROWS }, () => createRow('', ''));
+                renderRows();
+                targetTotalInput.focus();
+                showToast('Tabla limpiada.', 'info');
+            });
+
+            saveFormulaBtn.addEventListener('click', handleSaveFormula);
+
+            formulaNameInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleSaveFormula();
+                }
+            });
+
+            savedList.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+                const item = btn.closest('[data-formula-id]');
+                if (!item) return;
+
+                if (btn.dataset.action === 'load-formula') {
+                    handleLoadFormula(item.dataset.formulaId);
+                } else if (btn.dataset.action === 'delete-formula') {
+                    handleDeleteFormula(item.dataset.formulaId);
+                }
+            });
+
+            exportJsonBtn.addEventListener('click', handleExportJson);
+
+            importJsonBtn.addEventListener('click', () => {
+                importFileInput.click();
+            });
+
+            importFileInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (file) handleImportJson(file);
+            });
+
+            // Inicialización
+            function init() {
+                state.rows = Array.from({ length: MIN_ROWS }, () => createRow('', ''));
+                state.savedFormulas = loadSavedFromStorage();
+                updateRoundUI();
+                renderRows();
+                renderSavedFormulas();
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
